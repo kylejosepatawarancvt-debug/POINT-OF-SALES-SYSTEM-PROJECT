@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE IRON OAK | Point of Sale</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS VARIABLES (Iron Oak Brand) ===== */
+        :root {
+            --gold: #c5a059;
+            --gold-light: #d4b678;
+            --gold-glow: rgba(197, 160, 89, 0.35);
+            --gold-dim: rgba(197, 160, 89, 0.12);
+            --dark-bg: #050505;
+            --panel-bg: #0a0a0a;
+            --card-bg: #0f0f0f;
+            --border: rgba(197, 160, 89, 0.2);
+            --border-bright: rgba(197, 160, 89, 0.5);
+            --text-dim: #777;
+            --text-mid: #aaa;
+            --danger: #c0392b;
+            --success: #27ae60;
+        }
+
+        /* ===== RESET ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Oswald', sans-serif;
+            background: var(--dark-bg);
+            color: #eee;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== TOP NAV ===== */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 40px;
+            background: #000;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: var(--gold);
+            letter-spacing: 6px;
+            text-shadow: 0 0 18px var(--gold-glow);
+            font-style: italic;
+        }
+
+        .nav-label {
+            font-size: 0.6rem;
+            letter-spacing: 6px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .nav-info {
+            font-size: 0.6rem;
+            letter-spacing: 3px;
+            color: var(--text-dim);
+        }
+
+        .nav-info span { color: var(--gold); margin-left: 5px; }
+
+        /* ===== MAIN WRAPPER ===== */
+        .pos-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 0;
+            flex: 1;
+            padding: 30px 40px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* ===== LEFT: MENU PANEL ===== */
+        .menu-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+        }
+
+        .panel-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .panel-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            color: var(--gold);
+            font-style: italic;
+            letter-spacing: 1px;
+        }
+
+        /* Search bar */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: 0.25s;
+        }
+        .search-bar:focus-within { border-color: var(--gold); }
+        .search-bar input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            padding: 9px 14px;
+            width: 200px;
+        }
+        .search-bar input::placeholder { color: #333; }
+        .search-bar button {
+            padding: 9px 13px;
+            background: var(--gold-dim);
+            border: none;
+            color: var(--gold);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .search-bar button:hover { background: var(--gold); color: #000; }
+
+        /* Menu grid */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 24px;
+        }
+
+        /* Menu card */
+        .menu-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: 0.25s;
+        }
+        .menu-card:hover {
+            border-color: var(--gold);
+            box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+            transform: translateY(-2px);
+        }
+
+        .menu-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            filter: grayscale(25%) brightness(0.85);
+            transition: 0.3s;
+            display: block;
+        }
+        .menu-card:hover img { filter: grayscale(0%) brightness(1); }
+
+        .menu-card-body {
+            padding: 14px 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .menu-card-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.05rem;
+            color: #e8e8e8;
+            line-height: 1.2;
+        }
+
+        .menu-card-price {
+            font-size: 0.85rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+
+        /* Quantity input */
+        .qty-input {
+            width: 100%;
+            background: #000;
+            border: 1px solid var(--border);
+            color: #fff;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.9rem;
+            padding: 7px 10px;
+            outline: none;
+            transition: 0.2s;
+            margin-bottom: 8px;
+        }
+        .qty-input:focus { border-color: var(--gold); }
+        .qty-input::placeholder { color: #333; }
+
+        /* Add to order button */
+        .btn-add {
+            width: 100%;
+            padding: 10px;
+            background: var(--gold);
+            border: none;
+            color: #000;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+        .btn-add:hover {
+            background: var(--gold-light);
+            box-shadow: 0 0 20px var(--gold-glow);
+        }
+        .btn-add:active { transform: scale(0.98); }
+
+        /* Flash feedback */
+        .menu-card.flash {
+            outline: 2px solid var(--gold);
+            outline-offset: -2px;
+        }
+
+        .no-results {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 60px 20px;
+            font-size: 0.65rem;
+            letter-spacing: 5px;
+            color: #222;
+        }
+
+        /* ===== RIGHT: ORDER PANEL ===== */
+        .order-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 30px;
+        }
+
+        .order-panel .panel-header {
+            justify-content: flex-start;
+        }
+
+        /* Ordered items list */
+        .ordered-list {
+            min-height: 180px;
+            max-height: 420px;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+        .ordered-list::-webkit-scrollbar { width: 3px; }
+        .ordered-list::-webkit-scrollbar-thumb { background: var(--border); }
+
+        .ordered-empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 120px;
+            font-size: 0.6rem;
+            letter-spacing: 4px;
+            color: #222;
+        }
+
+        /* Ordered item row */
+        .ordered-row {
+            padding: 12px 20px;
+            border-bottom: 1px solid rgba(197,160,89,0.07);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            animation: rowIn 0.2s ease;
+        }
+        @keyframes rowIn {
+            from { opacity: 0; transform: translateX(8px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        .ordered-row:hover { background: rgba(255,255,255,0.02); }
+
+        .ordered-row-left { flex: 1; min-width: 0; }
+
+        .ordered-row-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.95rem;
+            color: #ddd;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ordered-row-unit {
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .ordered-row-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .ordered-qty-label {
+            font-size: 0.78rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+        }
+
+        /* Small remove button */
+        .ordered-remove {
+            background: transparent;
+            border: none;
+            color: #2a2a2a;
+            cursor: pointer;
+            font-size: 0.7rem;
+            padding: 2px 4px;
+            transition: 0.2s;
+            display: block;
+            margin-top: 4px;
+            margin-left: auto;
+        }
+        .ordered-remove:hover { color: var(--danger); }
+
+        /* ===== TOTAL & PAYMENT AREA ===== */
+        .payment-area {
+            padding: 18px 20px 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .total-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 14px;
+        }
+
+        .total-label {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            color: #fff;
+        }
+
+        .total-amount {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        /* Cash input */
+        .cash-input {
+            width: 100%;
+            background: #000;
+            border: 1px solid var(--border);
+            color: #fff;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.95rem;
+            padding: 10px 14px;
+            outline: none;
+            transition: 0.2s;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .cash-input:focus { border-color: var(--gold); }
+        .cash-input::placeholder { color: #333; font-size: 0.7rem; letter-spacing: 3px; }
+
+        /* Pay button */
+        .btn-pay {
+            width: 100%;
+            padding: 13px;
+            background: var(--gold);
+            border: none;
+            color: #000;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-pay:hover {
+            background: var(--gold-light);
+            box-shadow: 0 0 28px var(--gold-glow);
+        }
+        .btn-pay:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Control Links Container */
+        .action-links {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding: 0 4px;
+        }
+
+        /* Clear & Print buttons styled beautifully */
+        .clear-btn, .print-btn {
+            background: transparent;
+            border: none;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.58rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.2s;
+        }
+        .clear-btn { color: #555; }
+        .clear-btn:hover { color: var(--danger); }
+        
+        .print-btn { color: var(--gold); opacity: 0.6; }
+        .print-btn:hover { opacity: 1; text-shadow: 0 0 8px var(--gold-glow); }
+        .print-btn:disabled { opacity: 0.15; cursor: not-allowed; text-shadow: none; }
+
+        /* ===== FOOTER ===== */
+        footer {
+            padding: 20px 40px;
+            background: #000;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        footer p { font-size: 0.55rem; letter-spacing: 4px; color: #333; }
+        footer .gold { color: var(--gold); }
+
+        /* ===== PRINT STYLE CORRECTIONS ===== */
+        @media print {
+            body { background: #fff; color: #000; }
+            nav, .menu-panel, footer, .action-links, .cash-input, .btn-pay { display: none !important; }
+            .pos-wrapper { display: block; padding: 0; }
+            .order-panel {
+                position: static;
+                border: none;
+                background: #fff;
+                color: #000;
+                width: 100%;
+                max-width: 400px;
+                margin: 0 auto;
+            }
+            .panel-header { border-color: #ccc; }
+            .panel-title { color: #000; font-size: 1.8rem; }
+            .ordered-row { border-color: #ddd; }
+            .ordered-row-name { color: #111; }
+            .ordered-qty-label { color: #555; }
+            .ordered-remove { display: none; }
+            .payment-area { border-color: #ccc; }
+            .total-label, .total-amount { color: #000; }
+            .print-receipt-details { display: block !important; }
+        }
+
+        .print-receipt-details {
+            display: none;
+            padding: 10px 20px 16px;
+            font-size: 0.75rem;
+            color: #444;
+            border-top: 1px dashed #ccc;
+            margin-top: 8px;
+        }
+
+        .print-receipt-details .pr-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div>
+            <div class="nav-logo">The Iron Oak</div>
+            <div class="nav-label">Point of Sale Terminal</div>
+        </div>
+        <div class="nav-right">
+            <div class="nav-info">Table <span id="tableNum">—</span></div>
+            <div class="nav-info">Order <span id="orderNum">#1001</span></div>
+            <div class="nav-info">Time <span id="clock">--:--</span></div>
+        </div>
+    </nav>
+
+    <div class="pos-wrapper">
+
+        <div class="menu-panel">
+            <div class="panel-header">
+                <div class="panel-title">Menu</div>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="SEARCH ITEMS..." oninput="filterMenu(this.value)">
+                    <button onclick="filterMenu(document.getElementById('searchInput').value)">🔍</button>
+                </div>
+            </div>
+            <div class="menu-grid" id="menuGrid">
+                </div>
+        </div>
+
+        <div class="order-panel">
+            <div class="panel-header">
+                <div class="panel-title">Ordered Items</div>
+            </div>
+
+            <div class="ordered-list" id="orderedList">
+                <div class="ordered-empty" id="emptyMsg">NO ITEMS YET</div>
+            </div>
+
+            <div class="payment-area">
+                <div class="total-line">
+                    <span class="total-label">Total:</span>
+                    <span class="total-amount" id="totalDisplay">₱0</span>
+                </div>
+
+                <input
+                    type="number"
+                    class="cash-input"
+                    id="cashInput"
+                    placeholder="ENTER CASH AMOUNT"
+                    min="0"
+                />
+
+                <button class="btn-pay" id="payBtn" onclick="processPayment()" disabled>
+                    Pay!
+                </button>
+
+                <div class="action-links">
+                    <button class="clear-btn" onclick="clearAll()">✕ Clear Order</button>
+                    <button class="print-btn" id="printBtn" onclick="window.print()" disabled>🖨️ Print Receipt</button>
+                </div>
+
+                <div class="print-receipt-details" id="printDetails"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>THE IRON OAK · OAK FIRE GRILL · POS TERMINAL</p>
+        <p class="gold">© 2026 THE IRON OAK GRILL</p>
+    </footer>
+
+    <script>
+        const menuData = [
+            { id: 1, name: "45-Day Ribeye", price: 3680, img: "https://images.pexels.com/photos/3535383/pexels-photo-3535383.jpeg?auto=compress&cs=tinysrgb&w=600" },
+            { id: 2, name: "Miyazaki Wagyu", price: 7200, img: "https://images.unsplash.com/photo-1615937657715-bc7b4b7962c1?auto=format&fit=crop&w=600" },
+            { id: 3, name: "Signature Filet", price: 3340, img: "https://images.pexels.com/photos/675951/pexels-photo-675951.jpeg?auto=compress&cs=tinysrgb&w=600" },
+            { id: 4, name: "Iron Porterhouse", price: 5290, img: "https://images.pexels.com/photos/410648/pexels-photo-410648.jpeg?auto=compress&cs=tinysrgb&w=600" },
+            { id: 5, name: "Black Garlic Brisket", price: 2410, img: "https://cdn.pixabay.com/photo/2016/01/22/02/13/meat-1155132_1280.jpg" },
+            { id: 6, name: "Dry-Aged Burger", price: 1840, img: "https://images.pexels.com/photos/1639557/pexels-photo-1639557.jpeg?auto=compress&cs=tinysrgb&w=600" },
+            { id: 7, name: "Bison Rib-Cap", price: 3220, img: "https://heritagebisonranches.com/cdn/shop/files/ScreenShot2023-10-06at2.54.59PM_a6b2b1c1-bb3f-428c-a100-6b6adbc9693f_480x.png?v=1728396766" },
+            { id: 8, name: "Wild Bone Marrow", price: 1610, img: "https://rockfarmhouse.com/cdn/shop/files/BoneMarrow_Beef_GrassFinished_Regenerative_ROCKFarmhouse_RaisedWildTexas_1024x.png?v=1713894138" },
+            { id: 9, name: "Truffle Gratin", price: 1035, img: "https://truffeshenras.com/cdn/shop/articles/gratin-dauphinois-truffe.webp?v=1711617531" }
+        ];
+
+        let cart = [];
+        let orderNumber = 1001;
+
+        function updateClock() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('clock').textContent = h + ':' + m;
+        }
+        updateClock();
+        setInterval(updateClock, 10000);
+
+        function renderMenu(items) {
+            const grid = document.getElementById('menuGrid');
+            grid.innerHTML = '';
+
+            if (items.length === 0) {
+                grid.innerHTML = '<div class="no-results">NO ITEMS FOUND</div>';
+                return;
+            }
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'menu-card';
+                card.id = 'card-' + item.id;
+
+                card.innerHTML = `
+                    <img src="${item.img}" alt="${item.name}" loading="lazy" onerror="this.style.background='#111';this.style.height='80px'">
+                    <div class="menu-card-body">
+                        <div class="menu-card-name">${item.name}</div>
+                        <div class="menu-card-price">₱${item.price.toLocaleString()} PHP</div>
+                        <input type="number" class="qty-input" id="qty-${item.id}" min="1" value="1" placeholder="QTY">
+                        <button class="btn-add" onclick="addToOrder(${item.id})">Add to order</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterMenu(query) {
+            const q = query.trim().toLowerCase();
+            if (!q) { renderMenu(menuData); return; }
+            renderMenu(menuData.filter(i => i.name.toLowerCase().includes(q)));
+        }
+
+        function addToOrder(id) {
+            const item = menuData.find(i => i.id === id);
+            if (!item) return;
+
+            const qtyEl = document.getElementById('qty-' + id);
+            const qty = parseInt(qtyEl.value) || 1;
+            if (qty < 1) { alert('Please enter a valid quantity.'); return; }
+
+            const existing = cart.find(c => c.id === id);
+            if (existing) {
+                existing.qty += qty;
+            } else {
+                cart.push({ id: item.id, name: item.name, price: item.price, qty: qty });
+            }
+
+            const card = document.getElementById('card-' + id);
+            if (card) {
+                card.classList.add('flash');
+                setTimeout(() => card.classList.remove('flash'), 400);
+            }
+
+            qtyEl.value = 1;
+            renderOrder();
+        }
+
+        function removeItem(id) {
+            cart = cart.filter(c => c.id !== id);
+            renderOrder();
+        }
+
+        function clearAll() {
+            if (cart.length === 0) return;
+            cart = [];
+            document.getElementById('cashInput').value = '';
+            renderOrder();
+        }
+
+        function renderOrder() {
+            const list = document.getElementById('orderedList');
+            list.innerHTML = '';
+
+            if (cart.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'ordered-empty';
+                empty.textContent = 'NO ITEMS YET';
+                list.appendChild(empty);
+                document.getElementById('totalDisplay').textContent = '₱0';
+                document.getElementById('payBtn').disabled = true;
+                document.getElementById('printBtn').disabled = true;
+                updatePrintDetails(0, 0, 0);
+                return;
+            }
+
+            cart.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'ordered-row';
+                row.innerHTML = `
+                    <div class="ordered-row-left">
+                        <div class="ordered-row-name">${item.name}</div>
+                        <div class="ordered-row-unit">₱${item.price.toLocaleString()} each</div>
+                    </div>
+                    <div class="ordered-row-right">
+                        <div class="ordered-qty-label">Qty: ${item.qty}</div>
+                        <button class="ordered-remove" onclick="removeItem(${item.id})">✕ remove</button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+
+            const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+            document.getElementById('totalDisplay').textContent = '₱' + total.toLocaleString();
+            document.getElementById('payBtn').disabled = false;
+            document.getElementById('printBtn').disabled = false;
+            updatePrintDetails(total, 0, 0);
+        }
+
+        function processPayment() {
+            const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+            const cash = parseFloat(document.getElementById('cashInput').value);
+
+            if (!cash || isNaN(cash)) {
+                alert('Please enter the cash amount.');
+                return;
+            }
+
+            if (cash < total) {
+                alert(`Insufficient amount. Total is ₱${total.toLocaleString()}. You entered ₱${cash.toLocaleString()}.`);
+                return;
+            }
+
+            const change = cash - total;
+
+            // Populate receipt structure
+            updatePrintDetails(total, cash, change);
+
+            // Notify user
+            alert(`Thanks for ordering! Here's your ₱${change.toLocaleString()} pesos change.`);
+
+            // Trigger the print process automatically
+            window.print();
+
+            // Advance order structure and clear cart
+            orderNumber++;
+            document.getElementById('orderNum').textContent = '#' + orderNumber;
+            cart = [];
+            document.getElementById('cashInput').value = '';
+            renderOrder();
+        }
+
+        function updatePrintDetails(total, cash, change) {
+            const el = document.getElementById('printDetails');
+            const now = new Date().toLocaleString('en-PH');
+            let rows = `
+                <div class="pr-row"><span>Date / Time</span><span>${now}</span></div>
+                <div class="pr-row"><span>Order</span><span>#${orderNumber}</span></div>
+                <hr style="border-color:#ccc;margin:6px 0;">
+            `;
+            cart.forEach(i => {
+                rows += `<div class="pr-row">
+                    <span>${i.name} x${i.qty}</span>
+                    <span>₱${(i.price * i.qty).toLocaleString()}</span>
+                </div>`;
+            });
+            rows += `
+                <hr style="border-color:#ccc;margin:6px 0;">
+                <div class="pr-row"><strong>Total</strong><strong>₱${total.toLocaleString()}</strong></div>
+                <div class="pr-row"><span>Cash</span><span>₱${cash.toLocaleString()}</span></div>
+                <div class="pr-row"><span>Change</span><span>₱${change.toLocaleString()}</span></div>
+                <p style="text-align:center;margin-top:12px;font-style:italic;color:#666;font-size:0.7rem;">"Patience is our primary ingredient." — The Iron Oak</p>
+            `;
+            el.innerHTML = rows;
+        }
+
+        renderMenu(menuData);
+        renderOrder();
+    </script>
+</body>
+</html>
